@@ -1,5 +1,8 @@
 .DS_Store
-*.pkg
-*.zip
 *.log
 build/
+# built files live in updates/ (auto-update feed) and downloads/ (installer)
+*.pkg
+*.zip
+!updates/*.zip
+!downloads/*.pkg

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Mortgage Rate Tracker",
-  "version": "1.5",
+  "version": "1.6",
   "description": "Weekly U.S. mortgage rates (Freddie Mac PMMS) for a primary and a second home, a 1-year chart, a refinance calculator, and target-rate alerts.",
   "icons": {
     "16": "icons/icon-16.png",
