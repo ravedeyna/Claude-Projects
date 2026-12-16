@@ -1,0 +1,43 @@
+#!/bin/bash
+# Runs as root at the end of the installer. Installs the app for the person who is logged in,
+# turns on auto-update, and launches the app so Safari learns about the extension.
+# Files shipped next to this script: app.zip, updater.sh, setup-updater.sh, VERSION, update-channel.txt (optional)
+
+SCRIPTS="$(cd "$(dirname "$0")" && pwd)"
+APP_NAME="Mortgage Rate Tracker"
+
+USER_NAME="$(stat -f%Su /dev/console 2>/dev/null)"
+if [ -z "$USER_NAME" ] || [ "$USER_NAME" = "root" ] || [ "$USER_NAME" = "loginwindow" ]; then
+  echo "No logged-in user to install for." >&2
+  exit 1
+fi
+USER_HOME="$(dscl . -read "/Users/$USER_NAME" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+USER_UID="$(id -u "$USER_NAME")"
+[ -d "$USER_HOME" ] || { echo "Home folder for $USER_NAME not found." >&2; exit 1; }
+
+as_user() { launchctl asuser "$USER_UID" sudo -u "$USER_NAME" -H "$@"; }
+
+VERSION="$(cat "$SCRIPTS/VERSION" 2>/dev/null || echo 0)"
+CHANNEL="$(head -n 1 "$SCRIPTS/update-channel.txt" 2>/dev/null)"
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+ditto -x -k "$SCRIPTS/app.zip" "$WORK" || { echo "Couldn't unpack the app." >&2; exit 1; }
+APP="$(find "$WORK" -maxdepth 2 -name '*.app' | head -n 1)"
+[ -d "$APP" ] || { echo "App missing from installer." >&2; exit 1; }
+
+as_user osascript -e "tell application \"$APP_NAME\" to quit" >/dev/null 2>&1
+
+DEST="$USER_HOME/Applications"
+as_user mkdir -p "$DEST"
+rm -rf "$DEST/$APP_NAME.app"
+ditto "$APP" "$DEST/$APP_NAME.app"
+chown -R "$USER_NAME" "$DEST/$APP_NAME.app"
+xattr -dr com.apple.quarantine "$DEST/$APP_NAME.app" 2>/dev/null
+
+# Auto-updater (LaunchAgent for this user)
+as_user bash "$SCRIPTS/setup-updater.sh" "$SCRIPTS/updater.sh" "$VERSION" "$CHANNEL"
+
+# Launch once so macOS registers the Safari extension
+as_user open "$DEST/$APP_NAME.app"
+exit 0

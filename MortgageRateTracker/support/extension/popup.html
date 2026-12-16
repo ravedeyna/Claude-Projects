@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mortgage Rate Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Mortgage rates</h1>
+    <div class="hbtns">
+      <button id="editToggle" class="ghost" title="Edit property addresses" aria-label="Edit property addresses">✎</button>
+      <button id="refresh" class="ghost" title="Refresh" aria-label="Refresh">↻</button>
+    </div>
+  </header>
+
+  <div id="status" class="status" hidden></div>
+
+  <div id="setupBanner" class="setup-banner" hidden>
+    <span>Finish setup to add your properties and alerts.</span>
+    <button id="openSetup" class="btn-sm">Open setup</button>
+  </div>
+
+  <section class="panel compact edit-box" id="editBox" hidden>
+    <h2>Your properties</h2>
+    <div class="edit-row">
+      <span class="tag">Primary</span>
+      <input id="eAddr_primary" placeholder="Address" autocomplete="off">
+      <input id="eZip_primary" placeholder="ZIP" inputmode="numeric" autocomplete="off">
+    </div>
+    <div class="edit-row">
+      <span class="tag">Secondary</span>
+      <input id="eAddr_secondary" placeholder="Address" autocomplete="off">
+      <input id="eZip_secondary" placeholder="ZIP" inputmode="numeric" autocomplete="off">
+    </div>
+    <p class="hint"><a href="#" id="setupLink">Open full setup</a></p>
+  </section>
+
+  <section class="props">
+    <button class="prop active" data-prop="primary" aria-pressed="true">
+      <span class="top">
+        <span class="tag">Primary</span>
+        <span class="addr" id="pAddr"></span>
+        <span class="zip" id="pZip"></span>
+        <span class="delta" id="pDelta"></span>
+      </span>
+      <span class="stats">
+        <span class="stat"><span class="term">30-yr</span><span class="val" id="p30">–</span></span>
+        <span class="stat"><span class="term">15-yr</span><span class="val small" id="p15">–</span></span>
+        <span class="stat"><span class="term">LTV now</span><span class="val small" id="pLtv">–</span></span>
+      </span>
+    </button>
+    <button class="prop" data-prop="secondary" aria-pressed="false">
+      <span class="top">
+        <span class="tag">Secondary</span>
+        <span class="addr" id="sAddr"></span>
+        <span class="zip" id="sZip"></span>
+        <span class="delta" id="sDelta"></span>
+      </span>
+      <span class="stats">
+        <span class="stat"><span class="term">30-yr</span><span class="val" id="s30">–</span></span>
+        <span class="stat"><span class="term">15-yr</span><span class="val small" id="s15">–</span></span>
+        <span class="stat"><span class="term">LTV now</span><span class="val small" id="sLtv">–</span></span>
+      </span>
+    </button>
+  </section>
+
+  <section class="panel compact" id="spreadRow" hidden>
+    <div class="row">
+      <label for="spread">Second-home premium over primary</label>
+      <div class="field small"><input id="spread" type="number" step="0.05" min="0" max="3"><span>pts</span></div>
+    </div>
+  </section>
+
+  <section class="chart-wrap">
+    <div class="chart-head">
+      <div class="seg" role="group" aria-label="Term" id="termSeg">
+        <button data-term="30" class="on">30Y</button>
+        <button data-term="15">15Y</button>
+      </div>
+      <div class="seg" role="group" aria-label="Range" id="rangeSeg">
+        <button data-range="13">3M</button>
+        <button data-range="26">6M</button>
+        <button data-range="52" class="on">1Y</button>
+      </div>
+    </div>
+    <div class="chart-caption" id="chartCaption"></div>
+    <div class="chart" id="chart"></div>
+    <div class="chart-foot" id="chartFoot"></div>
+  </section>
+
+  <section class="panel compact">
+    <h2>Rate alert</h2>
+    <div class="row">
+      <label for="target" id="alertLabel">Alert when 30-yr is at or below</label>
+      <div class="field small"><input id="target" type="number" step="0.01" min="0" max="20" placeholder="6.00"><span>%</span></div>
+    </div>
+    <div id="alertMsg" class="alert-msg" hidden></div>
+  </section>
+
+  <section class="panel">
+    <h2>Refinance calculator</h2>
+    <div class="refi-for" id="refiFor"></div>
+    <div class="val-line" id="valLine" hidden></div>
+    <div class="grid">
+      <label>Current balance
+        <div class="field"><span>$</span><input id="balance" type="number" min="0" step="1000" placeholder="0"></div>
+      </label>
+      <label>Current rate
+        <div class="field"><input id="curRate" type="number" min="0" max="20" step="0.01" placeholder="0.00"><span>%</span></div>
+      </label>
+      <label>Years remaining
+        <div class="field"><input id="years" type="number" min="1" max="40" step="1" placeholder="0"><span>yr</span></div>
+      </label>
+      <label>New rate
+        <div class="field"><input id="newRate" type="number" min="0" max="20" step="0.01"><span>%</span></div>
+      </label>
+    </div>
+    <details class="more"><summary>More options</summary>
+    <div class="grid">
+      <label>Home value
+        <div class="field"><span>$</span><input id="value" type="number" min="0" step="10000" placeholder="optional"></div>
+      </label>
+      <label>New term
+        <select id="newTerm"><option value="30">30 years</option><option value="15">15 years</option></select>
+      </label>
+      <label>Closing costs
+        <div class="field"><input id="costPct" type="number" min="0" max="10" step="0.1"><span>%</span></div>
+      </label>
+      <label class="check"><input type="checkbox" id="roll"> Roll costs into the loan</label>
+    </div>
+    </details>
+
+    <div class="result">
+      <div class="big" id="change">–</div>
+      <div class="sub">monthly P&amp;I, new vs current</div>
+      <dl>
+        <dt>Current payment</dt><dd id="curPay">–</dd>
+        <dt>New payment</dt><dd id="newPay">–</dd>
+        <dt>Break-even</dt><dd id="breakEven">–</dd>
+      </dl>
+      <details class="more"><summary>Details</summary>
+      <dl>
+        <dt>New loan amount</dt><dd id="newLoan">–</dd>
+        <dt>Closing costs</dt><dd id="closing">–</dd>
+        <dt>Interest + costs to payoff</dt><dd id="lifetime">–</dd>
+        <dt>Loan-to-value after refi</dt><dd id="ltv">–</dd>
+      </dl>
+      </details>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <div class="warns" id="warn"></div>
+  </section>
+
+  <footer>
+    <span id="updated"></span>
+    <span>Freddie Mac PMMS</span>
+  </footer>
+
+  <script src="properties.js"></script>
+  <script src="rates.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

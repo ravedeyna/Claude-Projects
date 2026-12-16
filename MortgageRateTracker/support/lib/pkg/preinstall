@@ -1,0 +1,24 @@
+#!/bin/bash
+# Runs as root BEFORE the new copy is installed: removes any previous Mortgage Rate Tracker, its
+# auto-updater and its data for the logged-in user, so every install starts clean. Never blocks the
+# install (the postinstall reports a missing user).
+
+APP_NAME="Mortgage Rate Tracker"
+LABEL="com.local.mortgageratetracker.updater"
+
+USER_NAME="$(stat -f%Su /dev/console 2>/dev/null)"
+if [ -z "$USER_NAME" ] || [ "$USER_NAME" = "root" ] || [ "$USER_NAME" = "loginwindow" ]; then
+  echo "No logged-in user; skipping cleanup." >&2
+  exit 0
+fi
+USER_HOME="$(dscl . -read "/Users/$USER_NAME" NFSHomeDirectory 2>/dev/null | awk '{print $2}')"
+USER_UID="$(id -u "$USER_NAME")"
+[ -d "$USER_HOME" ] || exit 0
+
+as_user() { launchctl asuser "$USER_UID" sudo -u "$USER_NAME" -H "$@"; }
+
+as_user launchctl bootout "gui/$USER_UID/$LABEL" >/dev/null 2>&1
+as_user osascript -e "tell application \"$APP_NAME\" to quit" >/dev/null 2>&1
+rm -f "$USER_HOME/Library/LaunchAgents/$LABEL.plist"
+rm -rf "$USER_HOME/Applications/$APP_NAME.app" "$USER_HOME/Library/Application Support/MortgageRateTracker"
+exit 0

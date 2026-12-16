@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set up Mortgage Rate Tracker</title>
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img src="icons/icon-96.png" width="56" height="56" alt="">
+    <div>
+      <h1>Welcome to Mortgage Rate Tracker</h1>
+      <p>Two minutes of setup. Everything stays on this Mac.</p>
+    </div>
+  </header>
+
+  <section class="card" id="s1">
+    <h2><span class="n">1</span> Allow access to rates</h2>
+    <p class="lead">Rates come from Freddie Mac's weekly survey, served by the St. Louis Fed (<code>fred.stlouisfed.org</code>). Safari needs your permission for that one site.</p>
+    <div class="status" id="connStatus" data-state="checking"><span class="dot"></span><span id="connText">Checking…</span></div>
+    <div class="actions">
+      <button class="btn" id="testBtn">Test connection</button>
+    </div>
+    <div id="connHelp" class="help" hidden>
+      <b>To allow it:</b>
+      <ol>
+        <li>Choose <b>Safari &gt; Settings &gt; Extensions</b>.</li>
+        <li>Select <b>Mortgage Rate Tracker</b> and make sure it is ticked.</li>
+        <li>Next to <b>Edit Websites</b> (or "Always Allow…"), set <code>fred.stlouisfed.org</code> to <b>Allow</b>.</li>
+        <li>Come back here and press <b>Test connection</b>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="card" id="s2">
+    <h2><span class="n">2</span> Your properties</h2>
+    <p class="lead">Used to label your rates, chart and refinance calculator. Stored only in Safari on this Mac. Nothing is sent anywhere.</p>
+    <div class="two">
+      <fieldset>
+        <legend>Primary home</legend>
+        <label>Street address<input id="addr_primary" placeholder="e.g. 123 Main St" autocomplete="off"></label>
+        <label>ZIP code<input id="zip_primary" placeholder="12345" inputmode="numeric" autocomplete="off"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Second home</legend>
+        <label>Street address<input id="addr_secondary" placeholder="e.g. 456 Beach Rd" autocomplete="off"></label>
+        <label>ZIP code<input id="zip_secondary" placeholder="12345" inputmode="numeric" autocomplete="off"></label>
+      </fieldset>
+    </div>
+    <label class="inline">Second-home rate premium
+      <span class="num"><input id="spread" type="number" step="0.05" min="0" max="3"><i>points</i></span>
+    </label>
+    <p class="hint">Second homes usually price about 0.5–0.75 points above a primary residence. This is an estimate; use your lender's quote for the real number.</p>
+  </section>
+
+  <section class="card" id="s3">
+    <h2><span class="n">3</span> Rate alerts <em>(optional)</em></h2>
+    <p class="lead">The toolbar badge turns green when a property's 30-year rate reaches your target.</p>
+    <div class="two">
+      <label>Primary target<span class="num"><input id="target_primary" type="number" step="0.01" min="0" max="20" placeholder="6.00"><i>%</i></span></label>
+      <label>Second-home target<span class="num"><input id="target_secondary" type="number" step="0.01" min="0" max="20" placeholder="6.50"><i>%</i></span></label>
+    </div>
+  </section>
+
+  <section class="card" id="s4">
+    <h2><span class="n">4</span> Keep it handy</h2>
+    <ul class="tips">
+      <li><b>Pin it:</b> right-click Safari's toolbar, choose <b>Customize Toolbar…</b>, and drag the <b>MT</b> icon in. The badge shows today's 30-year rate.</li>
+      <li><b>Updates:</b> rates refresh on their own every 6 hours, and the app updates itself in the background. Just quit and reopen Safari when it says an update is ready.</li>
+      <li><b>Change anything later</b> from the pencil in the toolbar popup, or reopen this page from there.</li>
+    </ul>
+  </section>
+
+  <div class="finish">
+    <button class="btn primary" id="finishBtn">Finish setup</button>
+    <span id="saved" class="saved" hidden>Saved</span>
+  </div>
+
+  <section class="card done" id="done" hidden>
+    <h2>You're all set</h2>
+    <p>Click the <b>MT</b> icon in the Safari toolbar to see your rates. You can close this tab.</p>
+  </section>
+</main>
+<script src="properties.js"></script>
+<script src="rates.js"></script>
+<script src="setup.js"></script>
+</body>
+</html>
